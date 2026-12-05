@@ -1,0 +1,16 @@
+{
+  "name": "neohuman-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "NEOHUMAN (네오휴먼) 공식 홈페이지 — 출판 및 명상·인터랙티브 어플리케이션 스튜디오",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}
