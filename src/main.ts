@@ -110,15 +110,11 @@ function renderApp(): void {
         <canvas id="breathing-canvas" class="hero-canvas" aria-hidden="true"></canvas>
         <div class="container hero-content">
           <div class="hero-logo-wrap">
-            <img class="hero-logo-img" src="/assets/neohuman-logo.svg" alt="NEOHUMAN 공식 심볼 및 로고" />
+            <img class="hero-logo-symbol" src="/assets/neohuman-symbol.svg" alt="NEOHUMAN 심볼" />
+            <img class="hero-logo-wordmark" src="/assets/neohuman-wordmark.svg" alt="NEOHUMAN" />
           </div>
-          <div class="breath-caption" aria-hidden="true">
-            <span class="breath-line"></span>
-            <span>BREATHE IN · BREATHE OUT</span>
-            <span class="breath-line"></span>
-          </div>
-          <span class="hero-eyebrow">Meditation and Mindfulness Publishing &amp; App Development</span>
-          <h1 class="hero-heading">일상 속 고요한 몰입과 깊은 사유를 담아냅니다</h1>
+          <span class="hero-eyebrow">Meditation and Mindfulness<br />Publishing / App Development</span>
+          <h1 class="hero-heading">네오휴먼, 일상 속 고요한 몰입과 깊은 사유를 담아냅니다.</h1>
           <p class="hero-lead">
             네오휴먼은 고전의 지혜와 오늘의 삶을 잇는 출판 활동과<br />
             보고 듣고 그리며 순수하게 마음을 가다듬는 명상용 어플리케이션들을 만듭니다.
