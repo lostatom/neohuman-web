@@ -1,7 +1,7 @@
 /**
  * 호흡 파동 배경 캔버스
  * - 느린 들숨·날숨 주기(약 10초)에 맞춰 동심원 수면 파동과 은은한 빛 입자가 유영합니다.
- * - prefers-reduced-motion 환경에서는 정적인 수묵 광원만 한 번 렌더링합니다.
+ * - 동심원 및 중심 광원의 X좌표는 NEOHUMAN 워드마크의 'H'와 'U' 사이(SVG 비율 0.477019)에 고정됩니다.
  */
 export function mountBreathingCanvas(canvas: HTMLCanvasElement): () => void {
   const ctx = canvas.getContext('2d');
@@ -12,6 +12,11 @@ export function mountBreathingCanvas(canvas: HTMLCanvasElement): () => void {
   let width = 0;
   let height = 0;
   let dpr = 1;
+  let anchorX = 0;
+
+  // neohuman-wordmark.svg 내 H 우측 끝(772.334)과 U 좌측 끝(804.333)의 정중앙(788.3335) 비율
+  // (788.3335 - viewBoxMinX(48)) / viewBoxWidth(1552) = 0.477019
+  const HU_GAP_RATIO = 0.477019;
 
   interface Mote {
     x: number;
@@ -27,16 +32,24 @@ export function mountBreathingCanvas(canvas: HTMLCanvasElement): () => void {
     x: ((i * 73) % 100) / 100,
     y: ((i * 41) % 100) / 100,
     r: 1.2 + (i % 4) * 0.85,
-    vx: (((i % 7) - 3) * 0.000035),
+    vx: ((i % 7) - 3) * 0.000035,
     vy: -0.00004 - (i % 5) * 0.000018,
     phase: i * 0.9,
     hueShift: i % 3,
   }));
 
-  let pointerX = 0.5;
-  let pointerY = 0.38;
-  let smoothX = 0.5;
-  let smoothY = 0.38;
+  const updateAnchorX = () => {
+    const canvasRect = canvas.getBoundingClientRect();
+    const wordmark = document.querySelector<HTMLElement>('.hero-logo-wordmark');
+    if (wordmark) {
+      const wmRect = wordmark.getBoundingClientRect();
+      if (wmRect.width > 0) {
+        anchorX = wmRect.left - canvasRect.left + wmRect.width * HU_GAP_RATIO;
+        return;
+      }
+    }
+    anchorX = width * 0.5 - 7;
+  };
 
   const resize = () => {
     const rect = canvas.parentElement?.getBoundingClientRect();
@@ -46,27 +59,19 @@ export function mountBreathingCanvas(canvas: HTMLCanvasElement): () => void {
     canvas.width = Math.max(1, Math.floor(width * dpr));
     canvas.height = Math.max(1, Math.floor(height * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  };
-
-  const onPointerMove = (e: PointerEvent) => {
-    if (!width || !height) return;
-    pointerX = Math.min(0.85, Math.max(0.15, e.clientX / width));
-    pointerY = Math.min(0.75, Math.max(0.15, e.clientY / height));
+    updateAnchorX();
   };
 
   const renderFrame = (timeMs: number) => {
     const t = timeMs * 0.001;
-
-    smoothX += (pointerX - smoothX) * 0.025;
-    smoothY += (pointerY - smoothY) * 0.025;
 
     ctx.clearRect(0, 0, width, height);
 
     // 10초 호흡 주기 (0 -> 1 -> 0)
     const breath = 0.5 - 0.5 * Math.cos((t * Math.PI * 2) / 10);
 
-    const cx = width * (0.5 + (smoothX - 0.5) * 0.08);
-    const cy = height * (0.42 + (smoothY - 0.38) * 0.06);
+    const cx = anchorX;
+    const cy = height * 0.42;
     const baseRadius = Math.min(width, height) * (0.24 + breath * 0.055);
 
     // 부드러운 중심 아우라
@@ -79,7 +84,7 @@ export function mountBreathingCanvas(canvas: HTMLCanvasElement): () => void {
 
     // 수면 호흡 동심원 4겹
     for (let i = 0; i < 4; i++) {
-      const ripplePhase = ((t * 0.09 + i * 0.25) % 1);
+      const ripplePhase = (t * 0.09 + i * 0.25) % 1;
       const r = baseRadius * (0.52 + ripplePhase * 1.45);
       const alpha = Math.sin(ripplePhase * Math.PI) * 0.13;
       ctx.beginPath();
@@ -115,13 +120,14 @@ export function mountBreathingCanvas(canvas: HTMLCanvasElement): () => void {
   };
 
   resize();
+  const wordmarkImg = document.querySelector<HTMLImageElement>('.hero-logo-wordmark');
+  wordmarkImg?.addEventListener('load', updateAnchorX);
   window.addEventListener('resize', resize);
-  window.addEventListener('pointermove', onPointerMove, { passive: true });
   renderFrame(1800);
 
   return () => {
     window.cancelAnimationFrame(rafId);
+    wordmarkImg?.removeEventListener('load', updateAnchorX);
     window.removeEventListener('resize', resize);
-    window.removeEventListener('pointermove', onPointerMove);
   };
 }
