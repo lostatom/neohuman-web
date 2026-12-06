@@ -89,19 +89,16 @@ function renderApp(): void {
         </a>
 
         <nav class="main-nav" aria-label="주요 메뉴">
-          <a href="#about">소개</a>
-          <a href="#publishing">신간 출판</a>
-          <a href="#works">어플 · 미디어</a>
-          <a href="#contact">문의</a>
+          <a href="#about">회사 소개</a>
+          <a href="#publishing">출판</a>
+          <a href="#works">어플리케이션</a>
+          <a href="#contact">문의하기</a>
         </nav>
 
         <div class="header-controls">
           <button type="button" id="sound-toggle" class="pill-control" aria-pressed="false">
             <span class="sound-wave-dot" aria-hidden="true"></span>
             <span id="sound-label">명상음 켜기</span>
-          </button>
-          <button type="button" id="theme-toggle" class="pill-control" aria-label="배경 분위기 전환">
-            <span id="theme-label">고요한 밤</span>
           </button>
         </div>
       </div>
@@ -115,23 +112,20 @@ function renderApp(): void {
           <div class="hero-logo-wrap">
             <img class="hero-logo-img" src="/assets/neohuman-logo.svg" alt="NEOHUMAN 공식 심볼 및 로고" />
           </div>
-          <span class="hero-eyebrow">Publishing &amp; Mindful Applications</span>
-          <h1 class="hero-heading">
-            깊은 사유를 담은 책과<br />
-            일상 속 고요한 몰입을 짓습니다
-          </h1>
-          <p class="hero-lead">
-            네오휴먼(NEOHUMAN)은 고전의 지혜와 오늘의 삶을 잇는 출판 활동과,
-            보고 듣고 그리는 순수한 행위로 마음을 가다듬는 명상 어플리케이션을 만듭니다.
-          </p>
-          <div class="hero-actions">
-            <a href="#publishing" class="btn-primary">출간 도서 안내</a>
-            <a href="#works" class="btn-secondary">어플 · 미디어 작업 보기</a>
-          </div>
           <div class="breath-caption" aria-hidden="true">
             <span class="breath-line"></span>
             <span>BREATHE IN · BREATHE OUT</span>
             <span class="breath-line"></span>
+          </div>
+          <span class="hero-eyebrow">Meditation and Mindfulness Publishing &amp; App Development</span>
+          <h1 class="hero-heading">일상 속 고요한 몰입과 깊은 사유를 담아냅니다</h1>
+          <p class="hero-lead">
+            네오휴먼은 고전의 지혜와 오늘의 삶을 잇는 출판 활동과<br />
+            보고 듣고 그리며 순수하게 마음을 가다듬는 명상용 어플리케이션들을 만듭니다.
+          </p>
+          <div class="hero-actions">
+            <a href="#publishing" class="btn-primary">출간 도서 안내</a>
+            <a href="#works" class="btn-secondary">어플 · 미디어 작업 보기</a>
           </div>
         </div>
       </section>
@@ -382,26 +376,10 @@ function setupInteractions(): void {
     mountBreathingCanvas(canvas);
   }
 
-  // 2. 낮(한지) / 밤(고요한 밤) 테마 전환
-  const themeBtn = document.querySelector<HTMLButtonElement>('#theme-toggle');
-  const themeLabel = document.querySelector<HTMLSpanElement>('#theme-label');
-  const savedTheme = localStorage.getItem('neohuman-theme');
-  if (savedTheme === 'dusk' || savedTheme === 'paper') {
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    if (themeLabel) themeLabel.textContent = savedTheme === 'dusk' ? '한지 낮' : '고요한 밤';
-  }
+  localStorage.removeItem('neohuman-theme');
+  document.documentElement.removeAttribute('data-theme');
 
-  themeBtn?.addEventListener('click', () => {
-    const current = document.documentElement.getAttribute('data-theme') === 'dusk' ? 'dusk' : 'paper';
-    const next = current === 'paper' ? 'dusk' : 'paper';
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('neohuman-theme', next);
-    if (themeLabel) {
-      themeLabel.textContent = next === 'dusk' ? '한지 낮' : '고요한 밤';
-    }
-  });
-
-  // 3. 명상 사운드 토글
+  // 2. 명상 사운드 토글
   const soundCtrl = new MeditationSoundController();
   const soundBtn = document.querySelector<HTMLButtonElement>('#sound-toggle');
   const soundLabel = document.querySelector<HTMLSpanElement>('#sound-label');
